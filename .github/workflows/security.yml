@@ -1,0 +1,40 @@
+# Other security checks:
+#   - Gitleaks: looks through the WHOLE history for keys, tokens and passwords (a secret removed later is still
+#     leaked). Runs on every push, every pull request and weekly. Values are redacted in the log.
+#   - Dependency review (pull requests only): fails if a pull request adds a library with a known HIGH or
+#     CRITICAL vulnerability.
+# Dependabot (dependabot.yml) also proposes updates, and GitHub's Dependabot alerts flag known-vulnerable libraries.
+name: Security
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1' # Mondays 03:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    name: Leaked secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan the history
+        run: |
+          docker run --rm -v "$PWD:/repo" --entrypoint sh ghcr.io/gitleaks/gitleaks:latest -c \
+            'git config --global --add safe.directory /repo && gitleaks git --redact --verbose /repo'
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

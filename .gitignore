@@ -1,0 +1,37 @@
+# Android Studio / Gradle
+*.iml
+.gradle/
+.kotlin/
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+.idea/
+.DS_Store
+
+# Machine-specific settings and SECRETS – never commit
+local.properties
+app/google-services.json
+.firebaserc
+firebase.json
+*.jks
+*.keystore
+*.p12
+*.pem
+*.p8
+.env
+
+# Release outputs (built locally, uploaded to Google Play)
+app/release/
+*.apk
+*.aab
+mapping.txt
+
+# Claude / agent working folders and old copies
+.agents/
+agent/
+.claude/
+.scratch/
+skills-lock.json
+_removed_*/

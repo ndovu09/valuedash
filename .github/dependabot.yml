@@ -1,0 +1,26 @@
+# Dependabot proposes updates as pull requests; each one runs the checks above before you merge it.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      android:
+        patterns: ['*'] # one pull request for all app libraries
+    commit-message:
+      prefix: deps
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 2
